@@ -424,17 +424,11 @@ Contributions are welcome! Here's how:
 
 ---
 
-## 📄 License
-
-This project is licensed under the **MIT License** - see the LICENSE file for details.
-
----
-
 ## 👨‍💻 Author
 
-**Praty**
-- GitHub: [Your GitHub](https://github.com/YOUR_USERNAME)
-- Email: praty@example.com
+**Pratyusha**
+- GitHub: https://github.com/Pratyusha87
+- Email: pratyushasagar06@gmail.com
 
 ---
 
@@ -451,14 +445,7 @@ This project is licensed under the **MIT License** - see the LICENSE file for de
 
 ---
 
-## 📞 Support
 
-For issues or questions:
-1. Check [FAQs](#faq)
-2. Search existing GitHub issues
-3. Create a new issue with detailed information
-
----
 
 ## ⭐ Show Your Support
 
