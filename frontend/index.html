@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foodify | Online Food Ordering & Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="src/css/style.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+    
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+  <!-- NAVIGATION -->
+  <nav class="bg-white shadow-lg sticky top-0 z-50 border-b-4 border-orange-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        
+        <!-- Brand -->
+        <div class="flex items-center gap-3 group cursor-pointer">
+          <div class="bg-gradient-to-r from-orange-500 to-red-500 rounded-full p-3 group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+            <i class="fas fa-utensils text-white text-xl"></i>
+          </div>
+          <span class="text-2xl font-bold font-display bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent group-hover:text-orange-600 transition-all">Foodify</span>
+        </div>
+
+        <!-- Menu -->
+        <div class="hidden md:flex items-center gap-1">
+          <button onclick="showHome()" class="px-4 py-2 text-gray-700 font-medium hover:bg-orange-100 hover:text-orange-600 rounded-lg transition-all duration-300 border-2 border-transparent hover:border-orange-300">
+            Home
+          </button>
+          <button onclick="scrollToMenu()" class="px-4 py-2 text-gray-700 font-medium hover:bg-orange-100 hover:text-orange-600 rounded-lg transition-all duration-300 border-2 border-transparent hover:border-orange-300">
+            Menu
+          </button>
+          <button onclick="showOrders()" class="px-4 py-2 text-gray-700 font-medium hover:bg-orange-100 hover:text-orange-600 rounded-lg transition-all duration-300 border-2 border-transparent hover:border-orange-300">
+            My Orders
+          </button>
+        </div>
+
+        <!-- Right Side Icons -->
+        <div class="flex items-center gap-4">
+          <button id="cartBtn" onclick="showCart()" class="relative hover:text-orange-600 transition-all duration-300 transform hover:scale-110">
+            <i class="fas fa-shopping-cart text-2xl text-gray-700"></i>
+            <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">0</span>
+          </button>
+
+          <button id="userBtn" onclick="toggleUserMenu()" class="relative hover:text-orange-600 transition-all duration-300 transform hover:scale-110">
+            <i class="fas fa-user-circle text-2xl text-gray-700"></i>
+          </button>
+
+          <!-- User Dropdown Menu -->
+          <div id="userMenu" class="hidden absolute right-4 top-20 bg-white rounded-xl shadow-xl border-2 border-orange-200 w-48 overflow-hidden">
+            <button onclick="showProfile()" class="w-full px-4 py-3 hover:bg-orange-50 text-left flex items-center gap-3 text-gray-700 hover:text-orange-600 transition-all border-b border-orange-100">
+              <i class="fas fa-user-circle"></i> Profile
+            </button>
+            <button onclick="logout()" class="w-full px-4 py-3 hover:bg-red-50 text-left flex items-center gap-3 text-gray-700 hover:text-red-600 transition-all">
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 flex items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+      <div class="bg-gradient-to-r from-orange-500 to-red-500 px-8 py-6">
+        <h2 class="text-3xl font-bold text-white font-display">Foodify</h2>
+      </div>
+
+      <div class="px-8 py-8">
+        <!-- Login Form -->
+        <div id="loginForm">
+          <h3 class="text-2xl font-bold text-gray-800 mb-6">Welcome Back</h3>
+          <form onsubmit="handleLogin(event)" class="space-y-4">
+            <input type="email" placeholder="Email" id="loginEmail" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-all" />
+            <input type="password" placeholder="Password" id="loginPassword" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-all" />
+            <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-lg font-bold hover:shadow-lg transform hover:scale-105 transition-all">
+              Login
+            </button>
+          </form>
+          <p class="text-center mt-4 text-gray-600">Don't have account? <a href="#" onclick="switchToRegister()" class="text-orange-600 font-bold hover:text-red-600">Register</a></p>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" class="hidden">
+          <h3 class="text-2xl font-bold text-gray-800 mb-6">Join Us</h3>
+          <form onsubmit="handleRegister(event)" class="space-y-3 max-h-96 overflow-y-auto">
+            <input type="text" placeholder="Full Name" id="regName" required class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-all text-sm" />
+            <input type="email" placeholder="Email" id="regEmail" required class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-all text-sm" />
+            <input type="password" placeholder="Password" id="regPassword" required class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-all text-sm" />
+            <input type="tel" placeholder="Phone" id="regPhone" required class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-all text-sm" />
+            <input type="text" placeholder="Address" id="regAddress" required class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-all text-sm" />
+            <input type="text" placeholder="City" id="regCity" required class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-all text-sm" />
+            <input type="text" placeholder="Pincode" id="regPincode" required class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-all text-sm" />
+            <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-lg font-bold hover:shadow-lg transform hover:scale-105 transition-all">
+              Register
+            </button>
+          </form>
+          <p class="text-center mt-4 text-gray-600">Already have account? <a href="#" onclick="switchToLogin()" class="text-orange-600 font-bold hover:text-red-600">Login</a></p>
+        </div>
+      </div>
+
+      <span onclick="closeAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 cursor-pointer text-2xl">&times;</span>
+    </div>
+  </div>
+
+  <!-- HOME PAGE -->
+  <section id="homePage" class="page">
+    <div class="max-w-7xl mx-auto px-4 py-16">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <h1 class="text-5xl md:text-6xl font-bold font-display text-gray-800 mb-6 leading-tight">
+            Delicious Food <span class="bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">Delivered Fast</span>
+          </h1>
+          <p class="text-xl text-gray-600 mb-8">Experience the finest cuisine delivered to your door in just 30-40 minutes. Fresh, hot, and absolutely delicious.</p>
+          <button onclick="scrollToMenu()" class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-8 py-4 rounded-full font-bold text-lg hover:shadow-xl transform hover:scale-105 transition-all">
+            Order Now <i class="fas fa-arrow-right ml-2"></i>
+          </button>
+        </div>
+        <div class="relative">
+          <div class="absolute inset-0 bg-gradient-to-r from-orange-300 to-red-300 rounded-3xl blur-3xl opacity-20"></div>
+          <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500" alt="Food" class="relative rounded-3xl shadow-2xl transform hover:scale-105 transition-all duration-500">
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div class="grid md:grid-cols-3 gap-8 mt-20">
+        <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300 border-t-4 border-orange-500">
+          <div class="bg-orange-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+            <i class="fas fa-bolt text-orange-600 text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-2">Super Fast</h3>
+          <p class="text-gray-600">Get your order in 30-40 minutes, guaranteed!</p>
+        </div>
+
+        <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300 border-t-4 border-red-500">
+          <div class="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+            <i class="fas fa-star text-red-600 text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-2">Quality Assured</h3>
+          <p class="text-gray-600">Fresh ingredients & best quality guaranteed</p>
+        </div>
+
+        <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300 border-t-4 border-yellow-500">
+          <div class="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+            <i class="fas fa-hand-holding-usd text-yellow-600 text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-2">Best Prices</h3>
+          <p class="text-gray-600">Amazing discounts and special offers daily</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU PAGE -->
+  <section id="menuPage" class="page hidden">
+    <div class="max-w-7xl mx-auto px-4 py-12">
+      <h2 class="text-4xl font-bold font-display text-gray-800 mb-8">Our Menu</h2>
+      
+      <!-- Filters -->
+      <div class="flex flex-wrap gap-3 mb-12 pb-6 border-b-2 border-orange-200">
+        <button class="filter-btn active px-6 py-2 rounded-full font-bold transition-all" onclick="filterByCategory('All')">All</button>
+        <button class="filter-btn px-6 py-2 rounded-full font-bold transition-all" onclick="filterByCategory('Breakfast')">Breakfast</button>
+        <button class="filter-btn px-6 py-2 rounded-full font-bold transition-all" onclick="filterByCategory('Lunch')">Lunch</button>
+        <button class="filter-btn px-6 py-2 rounded-full font-bold transition-all" onclick="filterByCategory('Dinner')">Dinner</button>
+        <button class="filter-btn px-6 py-2 rounded-full font-bold transition-all" onclick="filterByCategory('Dessert')">Dessert</button>
+        <button class="filter-btn px-6 py-2 rounded-full font-bold transition-all" onclick="filterByCategory('Beverages')">Beverages</button>
+        <button class="filter-btn px-6 py-2 rounded-full font-bold transition-all" onclick="filterByCategory('Snacks')">Snacks</button>
+      </div>
+
+      <!-- Food Grid -->
+      <div id="foodContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div class="text-center py-12"><i class="fas fa-spinner fa-spin text-4xl text-orange-500"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CART PAGE -->
+  <section id="cartPage" class="page hidden">
+    <div class="max-w-4xl mx-auto px-4 py-12">
+      <h2 class="text-4xl font-bold font-display text-gray-800 mb-8">Your Cart</h2>
+      
+      <div id="cartEmpty" class="text-center py-16">
+        <i class="fas fa-shopping-cart text-6xl text-gray-300 mb-4"></i>
+        <p class="text-2xl text-gray-500">Your cart is empty</p>
+      </div>
+
+      <div id="cartItems" class="space-y-4 mb-8"></div>
+
+      <div id="cartSummary" class="hidden bg-white rounded-2xl p-8 shadow-lg border-2 border-orange-200">
+        <div class="space-y-4 mb-6 pb-6 border-b-2 border-gray-200">
+          <div class="flex justify-between text-lg"><span class="font-bold">Subtotal:</span><span id="subtotal">₹0</span></div>
+          <div class="flex justify-between text-lg"><span class="font-bold">Delivery:</span><span>₹50</span></div>
+          <div class="flex justify-between text-2xl font-bold text-orange-600 pt-4"><span>Total:</span><span id="totalAmount">₹0</span></div>
+        </div>
+        <button onclick="proceedToCheckout()" class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-4 rounded-lg font-bold text-lg hover:shadow-xl transform hover:scale-105 transition-all mb-3">
+          Proceed to Checkout
+        </button>
+        <button onclick="showMenu()" class="w-full border-2 border-orange-500 text-orange-600 py-4 rounded-lg font-bold text-lg hover:bg-orange-50 transition-all">
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKOUT PAGE -->
+  <section id="checkoutPage" class="page hidden">
+    <div class="max-w-4xl mx-auto px-4 py-12">
+      <h2 class="text-4xl font-bold font-display text-gray-800 mb-8">Checkout</h2>
+      
+      <form onsubmit="placeOrder(event)" class="space-y-8">
+        <!-- Delivery Info -->
+        <div class="bg-white p-8 rounded-2xl shadow-lg border-l-4 border-orange-500">
+          <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+            <i class="fas fa-map-marker-alt text-orange-600"></i> Delivery Address
+          </h3>
+          <textarea id="deliveryAddress" placeholder="Enter delivery address" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 mb-4"></textarea>
+          <div class="grid md:grid-cols-2 gap-4">
+            <input type="text" id="deliveryCity" placeholder="City" required class="px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" />
+            <input type="text" id="deliveryPincode" placeholder="Pincode" required class="px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" />
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="bg-white p-8 rounded-2xl shadow-lg border-l-4 border-red-500">
+          <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+            <i class="fas fa-credit-card text-red-600"></i> Payment Method
+          </h3>
+          <div class="space-y-3">
+            <label class="flex items-center p-4 border-2 border-gray-300 rounded-lg cursor-pointer hover:border-orange-500 hover:bg-orange-50 transition-all">
+              <input type="radio" name="payment" value="Cash" checked class="mr-3" />
+              <i class="fas fa-money-bill-wave text-orange-600 mr-3"></i>
+              <span class="font-bold">Cash on Delivery</span>
+            </label>
+            <label class="flex items-center p-4 border-2 border-gray-300 rounded-lg cursor-pointer hover:border-orange-500 hover:bg-orange-50 transition-all">
+              <input type="radio" name="payment" value="Card" class="mr-3" />
+              <i class="fas fa-credit-card text-blue-600 mr-3"></i>
+              <span class="font-bold">Debit/Credit Card</span>
+            </label>
+            <label class="flex items-center p-4 border-2 border-gray-300 rounded-lg cursor-pointer hover:border-orange-500 hover:bg-orange-50 transition-all">
+              <input type="radio" name="payment" value="UPI" class="mr-3" />
+              <i class="fas fa-mobile-alt text-purple-600 mr-3"></i>
+              <span class="font-bold">UPI</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="bg-white p-8 rounded-2xl shadow-lg border-l-4 border-yellow-500">
+          <h3 class="text-2xl font-bold text-gray-800 mb-6">Order Summary</h3>
+          <div id="checkoutSummary" class="space-y-3 mb-6 pb-6 border-b-2 border-gray-200"></div>
+          <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-4 rounded-lg font-bold text-lg hover:shadow-xl transform hover:scale-105 transition-all">
+            Place Order
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ORDERS PAGE -->
+  <section id="ordersPage" class="page hidden">
+    <div class="max-w-7xl mx-auto px-4 py-12">
+      <h2 class="text-4xl font-bold font-display text-gray-800 mb-8">My Orders</h2>
+      <div id="ordersList" class="space-y-6"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE PAGE -->
+  <section id="profilePage" class="page hidden">
+    <div class="max-w-2xl mx-auto px-4 py-12">
+      <h2 class="text-4xl font-bold font-display text-gray-800 mb-8">My Profile</h2>
+      <div class="bg-white rounded-2xl shadow-lg p-8 space-y-4">
+        <div class="flex justify-between py-4 border-b-2 border-gray-200">
+          <span class="font-bold text-gray-700">Name:</span>
+          <span id="profileName" class="text-gray-600"></span>
+        </div>
+        <div class="flex justify-between py-4 border-b-2 border-gray-200">
+          <span class="font-bold text-gray-700">Email:</span>
+          <span id="profileEmail" class="text-gray-600"></span>
+        </div>
+        <div class="flex justify-between py-4 border-b-2 border-gray-200">
+          <span class="font-bold text-gray-700">Phone:</span>
+          <span id="profilePhone" class="text-gray-600"></span>
+        </div>
+        <div class="flex justify-between py-4 border-b-2 border-gray-200">
+          <span class="font-bold text-gray-700">Address:</span>
+          <span id="profileAddress" class="text-gray-600"></span>
+        </div>
+        <div class="flex justify-between py-4 border-b-2 border-gray-200">
+          <span class="font-bold text-gray-700">City:</span>
+          <span id="profileCity" class="text-gray-600"></span>
+        </div>
+        <div class="flex justify-between py-4">
+          <span class="font-bold text-gray-700">Pincode:</span>
+          <span id="profilePincode" class="text-gray-600"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-gray-900 text-white mt-20">
+    <div class="max-w-7xl mx-auto px-4 py-12">
+      <div class="grid md:grid-cols-3 gap-8 mb-8 pb-8 border-b border-gray-700">
+        <div>
+          <h4 class="text-xl font-bold mb-4 flex items-center gap-2">
+            <i class="fas fa-utensils text-orange-500"></i> About Foodify
+          </h4>
+          <p class="text-gray-400">Your trusted platform for delicious food delivery with premium quality and fast service.</p>
+        </div>
+        <div>
+          <h4 class="text-xl font-bold mb-4">Quick Links</h4>
+          <ul class="text-gray-400 space-y-2">
+            <li><a href="#" onclick="showHome()" class="hover:text-orange-500 transition-all">Home</a></li>
+            <li><a href="#" onclick="scrollToMenu()" class="hover:text-orange-500 transition-all">Menu</a></li>
+            <li><a href="#" onclick="showOrders()" class="hover:text-orange-500 transition-all">Orders</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xl font-bold mb-4">Contact</h4>
+          <p class="text-gray-400">
+            <i class="fas fa-envelope"></i> info@foodify.com<br>
+            <i class="fas fa-phone"></i> +91 7894561230
+          </p>
+        </div>
+      </div>
+      <div class="text-center text-gray-500">
+        <p>&copy; 2025 Foodify. Made with <span class="text-red-500">❤</span> for food lovers</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-8 right-8 px-8 py-4 rounded-full shadow-2xl text-white font-bold hidden transform transition-all duration-300 z-50"></div>
+
+  <script src="src/js/script.js"></script>
+</body>
+</html>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal">
+    <div class="modal-content auth-form">
+      <span class="close" onclick="closeAuthModal()">&times;</span>
+      
+      <!-- Login Form -->
+      <div id="loginForm" class="form-section">
+        <h2>Login</h2>
+        <form onsubmit="handleLogin(event)">
+          <input type="email" placeholder="Email" id="loginEmail" required />
+          <input type="password" placeholder="Password" id="loginPassword" required />
+          <button type="submit" class="btn-submit">Login</button>
+        </form>
+        <p>Don't have account? <a href="#" onclick="switchToRegister()">Register</a></p>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="form-section hidden">
+        <h2>Create Account</h2>
+        <form onsubmit="handleRegister(event)">
+          <input type="text" placeholder="Full Name" id="regName" required />
+          <input type="email" placeholder="Email" id="regEmail" required />
+          <input type="password" placeholder="Password" id="regPassword" required />
+          <input type="tel" placeholder="Phone Number" id="regPhone" required />
+          <input type="text" placeholder="Address" id="regAddress" required />
+          <input type="text" placeholder="City" id="regCity" required />
+          <input type="text" placeholder="Pincode" id="regPincode" required />
+          <button type="submit" class="btn-submit">Register</button>
+        </form>
+        <p>Already have account? <a href="#" onclick="switchToLogin()">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME PAGE -->
+  <section id="homePage" class="page">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-content">
+        <h1>Welcome to <span class="highlight">Foodify</span></h1>
+        <p>Delicious food delivered to your door in 30-40 minutes</p>
+        <button class="btn-primary" onclick="scrollToMenu()">Order Now</button>
+      </div>
+    </header>
+
+    <!-- FEATURES -->
+    <section class="features">
+      <div class="feature-card">
+        <i class="fas fa-bolt"></i>
+        <h3>Fast Delivery</h3>
+        <p>Get your food within 30-40 minutes</p>
+      </div>
+      <div class="feature-card">
+        <i class="fas fa-hand-holding-usd"></i>
+        <h3>Best Price</h3>
+        <p>Enjoy amazing discounts and offers</p>
+      </div>
+      <div class="feature-card">
+        <i class="fas fa-check-circle"></i>
+        <h3>Quality Assured</h3>
+        <p>Fresh and hygienic food guaranteed</p>
+      </div>
+    </section>
+  </section>
+
+  <!-- MENU PAGE -->
+  <section id="menuPage" class="page hidden">
+    <!-- FILTER -->
+    <div class="filter-section">
+      <h2>Our Menu</h2>
+      <div class="category-filter">
+        <button class="filter-btn active" onclick="filterByCategory('All')">All</button>
+        <button class="filter-btn" onclick="filterByCategory('Breakfast')">Breakfast</button>
+        <button class="filter-btn" onclick="filterByCategory('Lunch')">Lunch</button>
+        <button class="filter-btn" onclick="filterByCategory('Dinner')">Dinner</button>
+        <button class="filter-btn" onclick="filterByCategory('Dessert')">Dessert</button>
+        <button class="filter-btn" onclick="filterByCategory('Beverages')">Beverages</button>
+        <button class="filter-btn" onclick="filterByCategory('Snacks')">Snacks</button>
+      </div>
+    </div>
+
+    <!-- FOOD CONTAINER -->
+    <section class="food-container" id="foodContainer">
+      <!-- Food cards will be dynamically loaded here -->
+      <div class="loading">Loading menu...</div>
+    </section>
+  </section>
+
+  <!-- CART PAGE -->
+  <section id="cartPage" class="page hidden">
+    <div class="cart-container">
+      <h2>Your Cart</h2>
+      <div id="cartItems" class="cart-items">
+        <!-- Cart items will appear here -->
+      </div>
+      <div id="cartEmpty" class="cart-empty">
+        <i class="fas fa-shopping-cart"></i>
+        <p>Your cart is empty</p>
+      </div>
+      <div id="cartSummary" class="cart-summary hidden">
+        <div class="summary-row">
+          <span>Subtotal:</span>
+          <span id="subtotal">₹0</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery Fee:</span>
+          <span>₹50</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total:</span>
+          <span id="totalAmount">₹0</span>
+        </div>
+        <button class="btn-primary" onclick="proceedToCheckout()">Proceed to Checkout</button>
+        <button class="btn-secondary" onclick="showMenu()">Continue Shopping</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKOUT PAGE -->
+  <section id="checkoutPage" class="page hidden">
+    <div class="checkout-container">
+      <h2>Checkout</h2>
+      <form onsubmit="placeOrder(event)" class="checkout-form">
+        <div class="form-group">
+          <h3>Delivery Address</h3>
+          <textarea id="deliveryAddress" placeholder="Enter delivery address" required></textarea>
+          <input type="text" id="deliveryCity" placeholder="City" required />
+          <input type="text" id="deliveryPincode" placeholder="Pincode" required />
+        </div>
+
+        <div class="form-group">
+          <h3>Payment Method</h3>
+          <label>
+            <input type="radio" name="payment" value="Cash" checked /> Cash on Delivery
+          </label>
+          <label>
+            <input type="radio" name="payment" value="Card" /> Debit/Credit Card
+          </label>
+          <label>
+            <input type="radio" name="payment" value="UPI" /> UPI
+          </label>
+        </div>
+
+        <div class="order-summary">
+          <h3>Order Summary</h3>
+          <div id="checkoutSummary"></div>
+        </div>
+
+        <button type="submit" class="btn-primary">Place Order</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ORDERS PAGE -->
+  <section id="ordersPage" class="page hidden">
+    <div class="orders-container">
+      <h2>My Orders</h2>
+      <div id="ordersList" class="orders-list">
+        <!-- Orders will appear here -->
+        <div class="loading">Loading your orders...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE PAGE -->
+  <section id="profilePage" class="page hidden">
+    <div class="profile-container">
+      <h2>My Profile</h2>
+      <div class="profile-card">
+        <div class="profile-field">
+          <label>Name:</label>
+          <span id="profileName"></span>
+        </div>
+        <div class="profile-field">
+          <label>Email:</label>
+          <span id="profileEmail"></span>
+        </div>
+        <div class="profile-field">
+          <label>Phone:</label>
+          <span id="profilePhone"></span>
+        </div>
+        <div class="profile-field">
+          <label>Address:</label>
+          <span id="profileAddress"></span>
+        </div>
+        <div class="profile-field">
+          <label>City:</label>
+          <span id="profileCity"></span>
+        </div>
+        <div class="profile-field">
+          <label>Pincode:</label>
+          <span id="profilePincode"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4>About Us</h4>
+        <p>Foodify is your trusted online food delivery platform</p>
+      </div>
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <a href="#">Home</a>
+        <a href="#">Menu</a>
+        <a href="#">Contact Us</a>
+      </div>
+      <div class="footer-section">
+        <h4>Contact</h4>
+        <p>Email: info@foodify.com</p>
+        <p>Phone: +91 7894561230</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 Foodify | Built with ❤️ for food lovers</p>
+    </div>
+  </footer>
+
+  <!-- TOASTER NOTIFICATION -->
+  <div id="toast" class="toast"></div>
+
+  <script src="src/js/script.js"></script>
+</body>
+</html>
